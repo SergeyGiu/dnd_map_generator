@@ -1,10 +1,16 @@
 import json
 import os
 
+
 import src.generate_menu as generate_menu
 import src.settings_menu as settings_menu
 
 from src.utils import *
+
+
+
+
+
 os.environ['TERM'] = 'dumb'
 if __name__ == '__main__':
     my_os = init_os()

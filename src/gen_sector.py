@@ -16,6 +16,7 @@ Union[Callable, Any]:
 
     directs = ['up', 'down', 'left', 'right']
     direct = random.choice(directs)
+    direct = 'up'
 
 
     sector = src.Sector.Sector( id_scene=id_scene,
@@ -47,8 +48,24 @@ Union[Callable, Any]:
         else:
             print("Функция start_generate не найдена или не является вызываемой")
 
-    except ModuleNotFoundError:
+
+    except ModuleNotFoundError as e:
+
         print(f"Модуль {module_path} не найден. Проверьте наличие файла generate_sector.py в папке {type_sector}")
+        print(f"Детали: {e}")
+        # Показываем, какие модули вообще доступны в предполагаемой папке
+        try:
+            import os
+            base_dir = os.path.dirname(
+                module_path.replace('.', os.sep)) or '.'
+            if os.path.isdir(base_dir):
+                files = [f for f in os.listdir(base_dir) if f.endswith('.py')]
+                print(f"Доступные .py-файлы в {base_dir}: {files}")
+            else:
+                print(f"Папка {base_dir} не существует.")
+        except Exception:
+            pass
+        return None
     except AttributeError:
         print(f"В модуле {module_path} нет функции start_generate")
 

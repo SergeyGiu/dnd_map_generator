@@ -265,3 +265,68 @@ def luke_and_stairs(data, type_luke = "base", type_stairs = "stick",rotate = 0):
 
 def door():
     """добавить тайл дверь"""
+
+def simple_add(path_module, id_scene, x,y, height, width, rotation=0,
+               sort=0, elevation=0, gen_tile=None):
+    """Просто создаёт json для тайла(Не сохраняет картинку)"""
+    if gen_tile is None:
+        gen_tile = generate_id(16)
+
+    js_tile = {
+        "texture": {
+            "src": path_module,
+            "anchorX": 0.5,
+            "anchorY": 0.5,
+            "offsetX": 0,
+            "offsetY": 0,
+            "fit": "fill",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "tint": "#ffffff",
+            "alphaThreshold": 0.75
+        },
+        "x": x,
+        "y": y,
+        "width": width,
+        "height": height,
+        "elevation": elevation,
+        "sort": sort,
+        "occlusion": {
+            "mode": 0,
+            "alpha": 0
+        },
+        "_id": gen_tile,
+        "rotation": rotation,
+        "alpha": 1,
+        "hidden": False,
+        "locked": False,
+        "restrictions": {
+            "light": False,
+            "weather": False
+        },
+        "video": {
+            "loop": True,
+            "autoplay": True,
+            "volume": 0
+        },
+        "flags": {},
+        "_key": f"!scenes.tiles!{id_scene}.{gen_tile}"
+    }
+    return js_tile
+
+
+def simple_add_with_save(input_path, id_scene, x,y, height, width, module_name, rotation=0,
+               sort=0, elevation=0):
+
+    name_file = input_path.split('/')[-1]
+    gen_tile = generate_id(16)
+    new_name_file = name_file.replace('.', f'_{gen_tile}.')
+    path_module = f'modules/{module_name}/assets/{new_name_file}'
+    output_module = f'output/{module_name}/assets/{new_name_file}'
+
+    img = image_utils.open_image(input_path)
+    image_utils.save_image(img, output_module)
+
+    js_tile = simple_add(path_module, id_scene, x,y, height, width, rotation, sort, elevation, gen_tile = gen_tile)
+    return js_tile

@@ -291,10 +291,12 @@ def gen_tile_wall(data):
     range_top = elevation+9
     type_texture = data['type_texture']
     module_name = data['module_name']
+    texture_input = data['texture_input']
     gen_tile = generate_id(16)
+    if texture_input is None:
+        texture_input = src.utils.choice_texture(
+            path=f'images/{texture_pack}/wall/{type_texture}')[0]
 
-    texture_input = src.utils.choice_texture(
-        path=f'images/{texture_pack}/wall/{type_texture}')[0]
     file_name = texture_input.split('/')[-1]
     path_output = f'output/{module_name}/assets/{file_name}_{gen_tile}.png'
     path_module = f'modules/{module_name}/assets/{file_name}_{gen_tile}.png'
@@ -472,32 +474,40 @@ from PIL import Image, ImageDraw
 from PIL import Image, ImageDraw
 
 from PIL import Image, ImageDraw
-
-
 def cut_hole(img, polygon1, polygon2, offset=0.0):
-    """Делает дырку (прозрачную область) в изображении по полигону.
+    """Делает дырки (прозрачные области) в изображении по одному или нескольким полигонам.
 
     polygon1 задаёт систему координат (опорная рамка), polygon2 —
-    что вырезать. offset смещает polygon2 относительно его центра:
+    что вырезать. offset смещает каждый полигон относительно его центра:
     положительное значение расширяет полигон (ближе к краям),
     отрицательное — сжимает (ближе к центру).
 
     Args:
         img: Изображение (PIL.Image) или путь к файлу.
         polygon1: Вершины [(x, y), ...] опорной рамки в координатах сцены.
-        polygon2: Вершины [(x, y), ...] вырезаемой области в координатах сцены.
-        offset: Смещение относительно центра polygon2. Значение в тех же
+        polygon2: Один полигон [(x, y), ...] ИЛИ список полигонов
+            [[(x, y), ...], [(x, y), ...], ...] в координатах сцены.
+        offset: Смещение относительно центра каждого полигона. Значение в тех же
             единицах, что и координаты (пиксели сцены). Положительное —
             наружу (расширение), отрицательное — внутрь (сжатие).
             По умолчанию 0 — без изменений.
 
     Returns:
-        PIL.Image RGBA размером с img: всё, кроме polygon2 (с учётом offset),
-        сохранено; внутри polygon2 — alpha=0.
+        PIL.Image RGBA размером с img: всё, кроме вырезанных областей
+        (с учётом offset), сохранено; внутри полигонов — alpha=0.
     """
     if isinstance(img, str):
         img = Image.open(img)
     img = img.convert("RGBA")
+
+    # 0. Нормализуем вход: всегда работаем со списком полигонов
+    if not polygon2:
+        return img.copy()
+    # Один полигон: [(x, y), ...] -> первый элемент — пара чисел
+    if isinstance(polygon2[0][0], (int, float)):
+        polygons = [polygon2]
+    else:
+        polygons = polygon2
 
     # 1. Система координат по polygon1
     xs1 = [p[0] for p in polygon1]
@@ -509,28 +519,28 @@ def cut_hole(img, polygon1, polygon2, offset=0.0):
     sx = img.width / box_w if box_w else 1
     sy = img.height / box_h if box_h else 1
 
-    # 2. Центроид polygon2 (в координатах сцены)
-    cx = sum(p[0] for p in polygon2) / len(polygon2)
-    cy = sum(p[1] for p in polygon2) / len(polygon2)
-
-    # 3. Радиус описанной окружности — для перевода offset в коэффициент
-    import math
-    radius = max(math.hypot(p[0] - cx, p[1] - cy) for p in polygon2)
-    if radius == 0:
-        k = 1.0
-    else:
-        k = 1.0 + offset / radius
-
-    # 4. Масштабируем polygon2 относительно центроида, затем -> локальные коорд.
-    local_polygon = []
-    for x, y in polygon2:
-        nx = cx + (x - cx) * k
-        ny = cy + (y - cy) * k
-        local_polygon.append(((nx - min_x) * sx, (ny - min_y) * sy))
-
-    # 5. Маска: 255 везде, 0 внутри polygon2
+    # 2. Маска: 255 везде, 0 внутри каждого полигона
     mask = Image.new("L", img.size, 255)
-    ImageDraw.Draw(mask).polygon(local_polygon, fill=0)
+    draw = ImageDraw.Draw(mask)
+
+    import math
+    for poly in polygons:
+        # Центроид полигона (в координатах сцены)
+        cx = sum(p[0] for p in poly) / len(poly)
+        cy = sum(p[1] for p in poly) / len(poly)
+
+        # Радиус описанной окружности — для перевода offset в коэффициент
+        radius = max(math.hypot(p[0] - cx, p[1] - cy) for p in poly)
+        k = 1.0 + offset / radius if radius else 1.0
+
+        # Масштабируем полигон относительно центроида -> локальные координаты
+        local_polygon = []
+        for x, y in poly:
+            nx = cx + (x - cx) * k
+            ny = cy + (y - cy) * k
+            local_polygon.append(((nx - min_x) * sx, (ny - min_y) * sy))
+
+        draw.polygon(local_polygon, fill=0)
 
     out = img.copy()
     out.putalpha(mask)

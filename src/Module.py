@@ -1,76 +1,10 @@
 import json
 import os
 
-import src.generate_sector
+import src.image_utils
 from src.utils import generate_id
 from src.gen_sector import gen_sector
-'''{
-  "id": "testclimodule",
-  "title": "test_cli_module",
-  "version": "1.0.0",
-  "compatibility": {
-    "minimum": "12",
-    "verified": "12"
-  },
-  "packs": [
-    {
-      "name": "scene",
-      "label": "scene",
-      "path": "packs/scene",
-      "type": "Scene",
-      "system": "dnd5e",
-      "ownership": {
-        "PLAYER": "OBSERVER",
-        "ASSISTANT": "OWNER"
-      }
-    },
-    {
-      "name": "journals",
-      "label": "journals",
-      "path": "packs/journals",
-      "type": "JournalEntry",
-      "ownership": {
-        "PLAYER": "OBSERVER",
-        "ASSISTANT": "OWNER"
-      },
-      "system": "dnd5e"
-    },
-    {
-      "name": "actors",
-      "label": "actors",
-      "path": "packs/actors",
-      "type": "Actor",
-      "ownership": {
-        "PLAYER": "OBSERVER",
-        "ASSISTANT": "OWNER"
-      },
-      "system": "dnd5e"
-    },
-    {
-      "name": "playlist",
-      "label": "playlist",
-      "path": "packs/playlist",
-      "type": "Playlist",
-      "ownership": {
-        "PLAYER": "OBSERVER",
-        "ASSISTANT": "OWNER"
-      },
-      "system": "dnd5e"
-    },
-    {
-      "name": "items",
-      "label": "items",
-      "path": "packs/items",
-      "type": "Item",
-      "ownership": {
-        "PLAYER": "OBSERVER",
-        "ASSISTANT": "OWNER"
-      },
-      "system": "dnd5e"
-    }
-  ]
-}'''
-
+import src.add_tile
 class Module:
     def __init__(self, title):
         self.title = title
@@ -177,8 +111,8 @@ class Module:
         if data.get('padding') is None: exit('Не задан padding')
 
         id_scene = generate_id(16)
-        padding_w = data['width'] * data['padding']
-        padding_h = data['height'] * data['padding']
+        padding_w = int(data['width'] * data['padding'])
+        padding_h = int(data['height'] * data['padding'])
 
         points = [[padding_w, padding_h],
                   [padding_w + data['width'], padding_h],
@@ -186,6 +120,28 @@ class Module:
                   [padding_w, data['height'] + padding_h]]
 
         cell = data['cell']
+
+
+        # Создаём землю
+        img_grass = src.image_utils.tile_image_to_polygon(
+            image_path='images/base/grass/grass_001.png',
+            points=points,
+            background=None)
+
+        gen_grass = generate_id(16)
+        out_floor_path = f'output/{data["module_name"]}/assets/floor1_{gen_grass}.png'
+        module_floor_path = f'modules/{data["module_name"]}/assets/floor1_{gen_grass}.png'
+        tile_grass = src.add_tile.simple_add(path_module=module_floor_path,
+                                id_scene=id_scene,
+                                x=padding_w,
+                                y=padding_h,
+                                height=height,
+                                width=width,
+                                rotation=0,
+                                sort=0,
+                                elevation=0
+                                )
+        # Мы еще не решили какие будут типы сцен. Поэтому просто добавляем дом на сцену
         js_sector = gen_sector(id_scene=id_scene,
                               points=points,
                               type_sector=data.get('type_scene'),
@@ -196,11 +152,15 @@ class Module:
                               )
         # Создать шаблон сцены
         if name == "": name = id_scene
+        holes = js_sector['holes']
 
+
+        img_grass = src.image_utils.cut_hole(img_grass, polygon1=points, polygon2=holes)
+        src.image_utils.save_image(img_grass, out_floor_path)
 
         walls = js_sector['walls']
         tiles = js_sector['tiles']
-
+        tiles.append(tile_grass)
         scene = {
           "name": name,
           "navigation": False,

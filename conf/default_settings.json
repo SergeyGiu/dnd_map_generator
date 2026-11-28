@@ -43,7 +43,8 @@
     "lang": "ru",
     "map_settings": {
         "type_scenes": [
-            "house_001"
+            "house_001",
+            "house_002"
         ],
         "cell_size_px": 50,
         "cell_size": 5,
