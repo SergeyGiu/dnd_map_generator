@@ -1,3 +1,4 @@
+import src.image_utils
 import src.image_utils as image_utils
 from src.utils import generate_id, tile_add_action
 
@@ -329,4 +330,80 @@ def simple_add_with_save(input_path, id_scene, x,y, height, width, module_name, 
     image_utils.save_image(img, output_module)
 
     js_tile = simple_add(path_module, id_scene, x,y, height, width, rotation, sort, elevation, gen_tile = gen_tile)
+    return js_tile
+
+def add_floor(polygon, walls, elevation, cell, module_name, id_scene):
+    """Добавляет тайл пола, а затем затемняет его возле стен"""
+    left_top = src.image_utils.get_top_left_point(polygon)
+    img_floor_1 = src.image_utils.tile_image_to_polygon(
+    'images/base/floor/wood/wood_001.png',
+               points=polygon)
+    # Создать конечную картинку
+    info = src.image_utils.get_image_info(img_floor_1)
+
+    img_floor_1 = src.image_utils.darken_near_walls(
+        img_floor_1,
+        walls=walls,  # глобальные координаты — как есть!
+        left_top=left_top,  # глобальная позиция картинки
+        distance=cell * 0.4,
+        max_darkening=0.6,
+        falloff="smooth",
+        wall_offset=5,  # половина толщины стены
+        scene_padding=20,  # запас, чтобы стены за краем дали тень
+        elevation=elevation,
+    )
+
+    gen_tile = generate_id(16)
+    out_floor1_path = f'output/{module_name}/assets/floor1_{gen_tile}.png'
+    module_floor1_path = f'modules/{module_name}/assets/floor1_{gen_tile}.png'
+
+    js_tile = {
+        "texture": {
+            "src": module_floor1_path,
+            "anchorX": 0.5,
+            "anchorY": 0.5,
+            "offsetX": 0,
+            "offsetY": 0,
+            "fit": "fill",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "tint": "#ffffff",
+            "alphaThreshold": 0.75
+        },
+        "x": left_top[0],
+        "y": left_top[1],
+        "width": info['width'],
+        "height": info['height'],
+        "elevation": 0,
+        "sort": 1,
+        "occlusion": {
+            "mode": 0,
+            "alpha": 0
+        },
+        "_id": gen_tile,
+        "rotation": 0,
+        "alpha": 1,
+        "hidden": False,
+        "locked": False,
+        "restrictions": {
+            "light": False,
+            "weather": False
+        },
+        "video": {
+            "loop": True,
+            "autoplay": True,
+            "volume": 0
+        },
+        "flags": {"betterroofs":
+            {
+                "brMode": False
+            },
+            "levels": {
+                "rangeTop": 9,
+                "allWallBlockSight": False}
+        },
+        "_key": f"!scenes.tiles!{id_scene}.{gen_tile}"
+    }
+    src.image_utils.save_image(img_floor_1, out_floor1_path)
     return js_tile

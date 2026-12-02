@@ -85,6 +85,22 @@ def add_door(wall, id_scene, elevation, module_name,
              type_door ="single", top = None,
              path_to_texture = None, type_texture = None):
     """Получает на входе координаты отрезка, на выходе полный json"""
+
+    if wall[0][0] > wall[1][0]:
+        if wall[0][1] > wall[1][1]:
+            wall = [[wall[1][0], wall[1][1]],[wall[0][0], wall[0][1]]]
+        else:
+            wall = [[wall[1][0], wall[0][1]],[wall[0][0], wall[1][1]]]
+    else:
+        if wall[0][1] > wall[1][1]:
+            wall = [[wall[0][0], wall[1][1]], [wall[1][0], wall[0][1]]]
+        else:
+            wall = [[wall[0][0], wall[0][1]], [wall[1][0], wall[1][1]]]
+
+
+
+
+
     if path_to_texture is not None:
         pass
         # Задана конкретная текстура
@@ -214,6 +230,18 @@ def add_door(wall, id_scene, elevation, module_name,
 def add_window(wall, id_scene, elevation,cell, module_name, top = None,
                path_to_texture = None, type_texture = None):
     """Получает на входе координаты отрезка, на выходе полный json"""
+
+    if wall[0][0] > wall[1][0]:
+        if wall[0][1] > wall[1][1]:
+            wall = [[wall[1][0], wall[1][1]],[wall[0][0], wall[0][1]]]
+        else:
+            wall = [[wall[1][0], wall[0][1]],[wall[0][0], wall[1][1]]]
+    else:
+        if wall[0][1] > wall[1][1]:
+            wall = [[wall[0][0], wall[1][1]], [wall[1][0], wall[0][1]]]
+        else:
+            wall = [[wall[0][0], wall[0][1]], [wall[1][0], wall[1][1]]]
+
     if top is None:
         top_elevation = elevation + 9
     else:
@@ -222,8 +250,8 @@ def add_window(wall, id_scene, elevation,cell, module_name, top = None,
     gen = generate_id(16)
 
     js_wall = {
-        "light": 30,
-        "sight": 30,
+        "light": 40,
+        "sight": 40,
         "sound": 20,
         "move": 20,
         "threshold": {

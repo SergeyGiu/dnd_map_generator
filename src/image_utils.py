@@ -372,7 +372,8 @@ def darken_near_walls(img: Image.Image,
                       max_darkening: float = 0.7,
                       falloff: str = "smooth",
                       wall_offset: int = 0,
-                      scene_padding: int = 0) -> Image.Image:
+                      scene_padding: int = 0,
+                      elevation: int = 0) -> Image.Image:
     """
     Затемняет пиксели img по мере приближения к стенам сцены.
 

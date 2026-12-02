@@ -91,7 +91,7 @@ def menu_add_scene(module):
             "overgrowth_level": 0, "abandonment_level": 0,
             'padding': conf["map_settings"]["padding"],
             "cell": conf["map_settings"]["cell_size_px"],
-            "module_name": conf["module_settings"]["name_module"],}
+            "module_name": conf["module_settings"]["name_module"]}
     while True:
         clear_console()
         conf = read_conf()

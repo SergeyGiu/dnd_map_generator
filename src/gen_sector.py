@@ -5,7 +5,7 @@ import src.Sector
 import importlib
 
 
-def gen_sector(id_scene,cell, points, type_sector,module_name,padding, ruin_lvl=0) -> \
+def add_building(id_scene, cell, points, type_sector, module_name, padding, ruin_lvl=0) -> \
 Union[Callable, Any]:
     """Начало и конец серии генераций
     id_scene - id сцены
@@ -28,12 +28,15 @@ Union[Callable, Any]:
                      direct = direct)
 
     # 1. Формируем полный путь к модулю
-    module_path = f"src.generate_sector.{type_sector}.main_gen"
+    type_sector = 'house_002'
+    module_path = f"src.generate_building.{type_sector}.main_gen"
     # 3. Получаем функцию из импортированного модуля
-    data = {
-        "sector": sector,
-        "padding": padding
-    }
+    data = {"sector": sector,
+            "padding": padding,
+            'x': points[0][0],
+            'y': points[0][1]}
+
+    # Я пока не решил как определять координату дома, так что задам жестко
     # 2. Динамически импортируем модуль
     try:
         module = importlib.import_module(module_path)
@@ -51,7 +54,7 @@ Union[Callable, Any]:
 
     except ModuleNotFoundError as e:
 
-        print(f"Модуль {module_path} не найден. Проверьте наличие файла generate_sector.py в папке {type_sector}")
+        print(f"Модуль {module_path} не найден. Проверьте наличие файла generate_building.py в папке {type_sector}")
         print(f"Детали: {e}")
         # Показываем, какие модули вообще доступны в предполагаемой папке
         try:

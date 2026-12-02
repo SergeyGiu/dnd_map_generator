@@ -3,7 +3,7 @@ import os
 
 import src.image_utils
 from src.utils import generate_id
-from src.gen_sector import gen_sector
+from src.gen_sector import add_building
 import src.add_tile
 class Module:
     def __init__(self, title):
@@ -105,7 +105,7 @@ class Module:
     def add_scene(self,name="",height = 1000,width=1000, padding=0.25,
                   data = None, global_light = True):
         """Добавить сцену. Значит добавить json в папку scenes/_source"""
-        if data.get('type_scene') is None: exit('Не задан тип сектора')
+        if data.get('type_scene') is None: exit('Не задан тип сцены')
         if data.get('ruin_level') is None: exit('Не задан уровень разрушенности')
         if data.get('module_name') is None: exit('Не задано имя модуля')
         if data.get('padding') is None: exit('Не задан padding')
@@ -142,19 +142,17 @@ class Module:
                                 elevation=0
                                 )
         # Мы еще не решили какие будут типы сцен. Поэтому просто добавляем дом на сцену
-        js_sector = gen_sector(id_scene=id_scene,
-                              points=points,
-                              type_sector=data.get('type_scene'),
-                              ruin_lvl=data.get('ruin_level'),
-                              cell=cell,
-                              module_name=data['module_name'],
-                               padding = 0.25
-                              )
+        js_sector = add_building(id_scene=id_scene,
+                                 points=points,
+                                 type_sector=data.get('type_scene'),
+                                 ruin_lvl=data.get('ruin_level'),
+                                 cell=cell,
+                                 module_name=data['module_name'],
+                                 padding = 0.25
+                                 )
         # Создать шаблон сцены
         if name == "": name = id_scene
         holes = js_sector['holes']
-
-
         img_grass = src.image_utils.cut_hole(img_grass, polygon1=points, polygon2=holes)
         src.image_utils.save_image(img_grass, out_floor_path)
 
